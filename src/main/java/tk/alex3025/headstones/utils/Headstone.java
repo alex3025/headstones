@@ -1,5 +1,6 @@
 package tk.alex3025.headstones.utils;
 
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -110,7 +111,7 @@ public class Headstone {
 
         event.setDropItems(Headstones.getInstance().getConfig().getBoolean("drop-player-head"));
 
-        player.spawnParticle(Particle.REDSTONE, this.location.add(0.5, 0.2, 0.5), 10, 0.2, 0.1, 0.2, new Particle.DustOptions(Color.fromRGB(255, 255, 255), 1.5F));
+        player.spawnParticle(Particle.DUST, this.location.clone().add(0.5, 0.2, 0.5), 10, 0.2, 0.1, 0.2, new Particle.DustOptions(Color.WHITE, 1.5F));
         player.playSound(this.location, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 2.0F, 1.0F);
 
         new Message(player).translation("headstone-broken").prefixed(false).send();
@@ -175,8 +176,8 @@ public class Headstone {
         for (int x = playerX - radius; x <= playerX + radius; x++) {
             for (int y = playerY - radius; y <= playerY + radius; y++)
                 for (int z = playerZ - radius; z <= playerZ + radius; z++) {
-                    Block block = this.location.getWorld().getBlockAt(x,y,z);
-                    if (block.getType().isEmpty())
+                    Block block = this.location.getWorld().getBlockAt(x, y, z);
+                    if (block.getType().isAir())
                         return block;
                 }
 
@@ -194,7 +195,7 @@ public class Headstone {
             block.setType(Material.PLAYER_HEAD);
 
             if (block.getState() instanceof Skull skull) {
-                skull.setOwningPlayer(this.owner);
+                skull.setProfile(ResolvableProfile.resolvableProfile(owner.getPlayerProfile()));
 
                 BlockData data = skull.getBlockData();
 
